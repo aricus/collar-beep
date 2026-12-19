@@ -22,19 +22,20 @@ document.getElementById('btn').addEventListener('click',()=>{
   if(ctx.state==='suspended')ctx.resume();
   const t0=ctx.currentTime+0.02;
   const osc=ctx.createOscillator();
-  osc.type='square';
-  osc.frequency.value=2750;               // the classic e-collar pitch
+  // measured from the reference recording: 2605 Hz fundamental
+  // + ~35% second harmonic, no third — a mildly buzzy pure tone
+  const real=[0,0,0], imag=[0,1.0,0.35];
+  osc.setPeriodicWave(ctx.createPeriodicWave(real,imag));
+  osc.frequency.value=2605;
   const g=ctx.createGain();
-  g.gain.value=0;
-  // rapid pulsed train — the "official" collar tone
-  const pulses=[[0,.075],[.105,.075],[.21,.075],[.315,.075],[.42,.075],[.525,.075]];
-  for(const [off,len] of pulses){
-    g.gain.setValueAtTime(0.5,t0+off);
-    g.gain.setValueAtTime(0.0,t0+off+len);
-  }
+  // flat envelope, hard attack and stop — one 190 ms beep per press
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.setValueAtTime(0.4,t0+0.004);
+  g.gain.setValueAtTime(0.4,t0+0.19);
+  g.gain.setValueAtTime(0.0001,t0+0.194);
   osc.connect(g).connect(ctx.destination);
   osc.start(t0);
-  osc.stop(t0+0.65);
+  osc.stop(t0+0.22);
 });
 </script>
 </body>
